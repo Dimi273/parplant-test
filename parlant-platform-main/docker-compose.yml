@@ -1,0 +1,148 @@
+x-common-env: &common-env
+  DATABASE_URL: postgresql+asyncpg://parlant:password@postgres:5432/parlant_platform
+  REDIS_URL: redis://redis:6379/0
+  LOG_LEVEL: debug
+  PYTHONUNBUFFERED: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+  JWT_SECRET_KEY: dev-secret-change-in-production
+  JWT_ALGORITHM: HS256
+  JWT_EXPIRE_MINUTES: "30"
+
+x-common-depends: &common-depends
+  postgres:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    container_name: parlant-postgres
+    environment:
+      POSTGRES_USER: parlant
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: parlant_platform
+      POSTGRES_INITDB_ARGS: "-E UTF8"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U parlant -d parlant_platform"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - parlant-network
+
+  redis:
+    image: redis:8-alpine
+    container_name: parlant-redis
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    networks:
+      - parlant-network
+
+  agent-service:
+    build:
+      context: .
+      dockerfile: services/agent-service/Dockerfile
+      target: development
+    container_name: parlant-agent-service
+    ports:
+      - "8002:8000"
+    environment:
+      <<: *common-env
+      SERVICE_NAME: agent-service
+      SERVICE_PORT: "8000"
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-your-openai-api-key}
+      # Agent-specific settings
+      AGENT_POOL_SIZE: "10"
+      AGENT_TIMEOUT: "60"
+    volumes:
+      - ./packages/parlant-platform-common/src:/app/packages/parlant-platform-common/src
+      - ./services/agent-service/src:/app/services/agent-service/src
+    depends_on:
+      <<: *common-depends
+    command:
+      - uvicorn
+      - agent_service.main:app
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8000"
+      - --reload
+      - --reload-dir
+      - /app/services/agent-service/src
+      - --reload-dir
+      - /app/packages/parlant-platform-common/src
+    networks:
+      - parlant-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  crm-service:
+    build:
+      context: .
+      dockerfile: services/crm-service/Dockerfile
+      target: development
+    container_name: parlant-crm-service
+    ports:
+      - "8003:8000"
+    environment:
+      <<: *common-env
+      SERVICE_NAME: crm-service
+      SERVICE_PORT: "8000"
+      PATH: "/app/.venv/bin:$PATH"
+      PYTHONPATH: "/app/packages/parlant-platform-common/src:/app/services/crm-service/src"
+    volumes:
+      - ./packages/parlant-platform-common/src:/app/packages/parlant-platform-common/src
+      - ./services/crm-service/src:/app/services/crm-service/src
+    depends_on:
+      <<: *common-depends
+    command:
+      - uvicorn
+      - crm_service.main:app
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8000"
+      - --reload
+      - --reload-dir
+      - /app/services/crm-service/src
+      - --reload-dir
+      - /app/packages/parlant-platform-common/src
+
+    networks:
+      - parlant-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  parlant-network:
+    driver: bridge
+    name: parlant-network
+
+volumes:
+  postgres_data:
+    name: parlant-postgres-data
+  redis_data:
+    name: parlant-redis-data

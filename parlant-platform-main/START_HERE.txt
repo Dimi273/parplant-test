@@ -1,0 +1,110 @@
+================================================================================
+                    POLICY DOCUMENT FEATURE - START HERE
+================================================================================
+
+Everything is ready! Follow these 4 simple steps:
+
+================================================================================
+STEP 1: START DOCKER DESKTOP
+================================================================================
+
+Press Windows Key -> Type "Docker Desktop" -> Press Enter
+
+Wait 2-3 minutes for Docker to show green "Running" status
+
+Verify: Open Command Prompt and type:
+  docker ps
+
+If you see output without errors, Docker is ready!
+
+================================================================================
+STEP 2: RUN AUTOMATED SETUP
+================================================================================
+
+Open Command Prompt and run:
+
+  cd d:\Downloads\parlant-platform-main\parlant-platform-main
+  RUN_FULL_SETUP.bat
+
+This will automatically:
+  - Start PostgreSQL and Redis
+  - Enable pgvector extension
+  - Create database migration
+  - Setup everything needed
+
+Time: 2-3 minutes
+
+================================================================================
+STEP 3: START CRM SERVICE
+================================================================================
+
+In the same Command Prompt:
+
+  docker-compose up crm-service
+
+Wait for message:
+  "INFO: Application startup complete."
+
+Keep this window open!
+
+================================================================================
+STEP 4: TEST PDF UPLOAD
+================================================================================
+
+Open a NEW Command Prompt and run:
+
+  cd d:\Downloads\parlant-platform-main\parlant-platform-main
+  python test_pdf_upload_real.py
+
+You should see:
+  [SUCCESS] PDF uploaded successfully!
+  [SUCCESS] Search completed!
+
+================================================================================
+VERIFICATION
+================================================================================
+
+Open browser: http://localhost:8003/docs
+
+You should see API documentation with 5 new endpoints:
+  - POST /policy-documents/upload
+  - POST /policy-documents/search
+  - GET /policy-documents/
+  - GET /policy-documents/{document_id}
+  - DELETE /policy-documents/{document_id}
+
+================================================================================
+FILES CREATED FOR YOU
+================================================================================
+
+RUN_FULL_SETUP.bat       - Main setup script (run this!)
+test_pdf_upload_real.py  - Test PDF upload
+SETUP_STATUS.md          - Detailed status report
+START_TESTING.md         - Step-by-step guide
+TESTING_GUIDE.md         - Complete documentation
+
+================================================================================
+NEED HELP?
+================================================================================
+
+Check SETUP_STATUS.md for detailed troubleshooting
+
+Common issues:
+  - Docker not running: Start Docker Desktop and wait
+  - Port in use: Run "docker-compose down" first
+  - Migration failed: Check if tables already exist
+
+================================================================================
+READY TO START!
+================================================================================
+
+Current status:
+  ✅ Code implemented
+  ✅ Dependencies installed
+  ✅ Configuration created
+  ✅ PDF file ready (271 KB)
+  ✅ Scripts ready
+
+Next: Start Docker Desktop, then run RUN_FULL_SETUP.bat
+
+================================================================================
