@@ -15,7 +15,7 @@ from crm_service.services.customer_service import CustomerService
 from crm_service.utils.pagination import PaginationHelper
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi import status as fastapi_status
-from parlant_platform_common.database import get_tenant_session
+from parlant_platform_common.database import get_tenant_session_dep
 from parlant_platform_common.multi_tenancy import get_tenant_id
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -28,7 +28,7 @@ router = APIRouter(prefix="/customers", tags=["customers"])
 async def create_customer(
     request: CustomerCreate,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> CustomerResponse:
     """
     Create a new customer.
@@ -53,7 +53,7 @@ async def create_customer(
 async def get_customer(
     customer_id: UUID,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> CustomerResponse:
     """
     Get customer by ID.
@@ -87,7 +87,7 @@ async def list_customers(
     status: Optional[str] = None,
     search: Optional[str] = None,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PaginatedResponse:
     """
     List customers with filtering and pagination.
@@ -122,7 +122,7 @@ async def update_customer(
     customer_id: UUID,
     request: CustomerUpdate,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> CustomerResponse:
     """
     Update customer information.
@@ -153,7 +153,7 @@ async def update_customer(
 async def delete_customer(
     customer_id: UUID,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> None:
     """
     Delete (soft delete) a customer.
@@ -181,7 +181,7 @@ async def get_customer_interactions(
     page: int = Query(1, ge=1),
     page_size: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PaginatedResponse:
     """
     Get customer's interactions.
@@ -222,7 +222,7 @@ async def get_customer_interactions(
 async def get_customer_journey(
     customer_id: UUID,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> dict:
     """
     Get customer's journey status.
@@ -255,7 +255,7 @@ async def get_customer_journey(
 @router.get("/analytics/segments")
 async def get_customer_segments(
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> dict:
     """
     Get customer segmentation analytics.

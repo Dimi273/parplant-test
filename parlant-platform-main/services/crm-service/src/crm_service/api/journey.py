@@ -5,7 +5,7 @@ from uuid import UUID
 from crm_service.schemas import JourneyResponse
 from crm_service.services.journey_service import JourneyService
 from fastapi import APIRouter, Depends, HTTPException, status
-from parlant_platform_common.database import get_tenant_session
+from parlant_platform_common.database import get_tenant_session_dep
 from parlant_platform_common.multi_tenancy import get_tenant_id
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -16,7 +16,7 @@ router = APIRouter(prefix="/journeys", tags=["journeys"])
 async def get_customer_journey(
     customer_id: UUID,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> JourneyResponse:
     """
     Get customer's journey progression.

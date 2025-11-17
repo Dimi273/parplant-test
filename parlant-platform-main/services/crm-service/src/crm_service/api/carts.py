@@ -15,7 +15,7 @@ from crm_service.services.cart_service import CartService
 from crm_service.utils.pagination import PaginationHelper
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi import status as fastapi_status
-from parlant_platform_common.database import get_tenant_session
+from parlant_platform_common.database import get_tenant_session_dep
 from parlant_platform_common.multi_tenancy import get_tenant_id
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -28,7 +28,7 @@ router = APIRouter(prefix="/carts", tags=["carts"])
 async def create_cart(
     request: CartCreate,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> CartResponse:
     """
     Create a new shopping cart.
@@ -53,7 +53,7 @@ async def create_cart(
 async def get_cart(
     cart_id: UUID,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> CartResponse:
     """
     Get cart by ID.
@@ -84,7 +84,7 @@ async def update_cart(
     cart_id: UUID,
     request: CartUpdate,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> CartResponse:
     """
     Update cart items.
@@ -116,7 +116,7 @@ async def checkout_cart(
     cart_id: UUID,
     request: CartCheckoutRequest,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> OrderResponse:
     """
     Convert cart to order (checkout).
@@ -147,7 +147,7 @@ async def checkout_cart(
 async def delete_cart(
     cart_id: UUID,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> None:
     """
     Delete a cart.
@@ -174,7 +174,7 @@ async def get_abandoned_carts(
     page: int = Query(1, ge=1),
     page_size: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PaginatedResponse:
     """
     Get abandoned carts for recovery campaigns.

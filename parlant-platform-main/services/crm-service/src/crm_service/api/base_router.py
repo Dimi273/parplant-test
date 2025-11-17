@@ -10,7 +10,7 @@ from crm_service.services.base_service import BaseService
 from crm_service.utils.pagination import PaginationHelper
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi import status as fastapi_status
-from parlant_platform_common.database import get_tenant_session
+from parlant_platform_common.database import get_tenant_session_dep
 from parlant_platform_common.multi_tenancy import get_tenant_id
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -55,7 +55,7 @@ class BaseRouter(Generic[ModelType, ServiceType, RequestSchema, ResponseSchema])
         request: RequestSchema,
         create_handler: Callable[[ServiceType, RequestSchema], Any],
         tenant_id: str = Depends(get_tenant_id),
-        session: AsyncSession = Depends(get_tenant_session),
+        session: AsyncSession = Depends(get_tenant_session_dep),
     ) -> ResponseSchema:
         """
         Generic create endpoint handler.
@@ -77,7 +77,7 @@ class BaseRouter(Generic[ModelType, ServiceType, RequestSchema, ResponseSchema])
         self,
         entity_id: UUID,
         tenant_id: str = Depends(get_tenant_id),
-        session: AsyncSession = Depends(get_tenant_session),
+        session: AsyncSession = Depends(get_tenant_session_dep),
     ) -> ResponseSchema:
         """
         Generic get by ID endpoint handler.
@@ -108,7 +108,7 @@ class BaseRouter(Generic[ModelType, ServiceType, RequestSchema, ResponseSchema])
         page_size: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
         list_handler: Optional[Callable[[ServiceType, int, int], Any]] = None,
         tenant_id: str = Depends(get_tenant_id),
-        session: AsyncSession = Depends(get_tenant_session),
+        session: AsyncSession = Depends(get_tenant_session_dep),
     ) -> PaginatedResponse:
         """
         Generic list endpoint handler.
@@ -143,7 +143,7 @@ class BaseRouter(Generic[ModelType, ServiceType, RequestSchema, ResponseSchema])
         request: RequestSchema,
         update_handler: Callable[[ServiceType, UUID, RequestSchema], Any],
         tenant_id: str = Depends(get_tenant_id),
-        session: AsyncSession = Depends(get_tenant_session),
+        session: AsyncSession = Depends(get_tenant_session_dep),
     ) -> ResponseSchema:
         """
         Generic update endpoint handler.
@@ -175,7 +175,7 @@ class BaseRouter(Generic[ModelType, ServiceType, RequestSchema, ResponseSchema])
         entity_id: UUID,
         delete_handler: Optional[Callable[[ServiceType, UUID], Any]] = None,
         tenant_id: str = Depends(get_tenant_id),
-        session: AsyncSession = Depends(get_tenant_session),
+        session: AsyncSession = Depends(get_tenant_session_dep),
     ) -> None:
         """
         Generic delete endpoint handler.

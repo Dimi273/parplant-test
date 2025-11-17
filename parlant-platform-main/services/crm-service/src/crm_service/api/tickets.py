@@ -16,7 +16,7 @@ from crm_service.services.ticket_service import TicketService
 from crm_service.utils.pagination import PaginationHelper
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi import status as fastapi_status
-from parlant_platform_common.database import get_tenant_session
+from parlant_platform_common.database import get_tenant_session_dep
 from parlant_platform_common.multi_tenancy import get_tenant_id
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -29,7 +29,7 @@ router = APIRouter(prefix="/tickets", tags=["tickets"])
 async def create_ticket(
     request: TicketCreate,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> TicketResponse:
     """
     Create a new support ticket.
@@ -54,7 +54,7 @@ async def create_ticket(
 async def get_ticket(
     ticket_id: UUID,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> TicketResponse:
     """
     Get ticket by ID.
@@ -89,7 +89,7 @@ async def list_tickets(
     customer_id: Optional[UUID] = None,
     assigned_to: Optional[UUID] = None,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PaginatedResponse:
     """
     List tickets with filtering and pagination.
@@ -126,7 +126,7 @@ async def update_ticket(
     ticket_id: UUID,
     request: TicketUpdate,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> TicketResponse:
     """
     Update ticket information.
@@ -157,7 +157,7 @@ async def update_ticket(
 async def get_ticket_sla(
     ticket_id: UUID,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> TicketSLAResponse:
     """
     Get ticket SLA metrics.

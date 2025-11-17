@@ -14,7 +14,7 @@ from crm_service.services.interaction_service import InteractionService
 from crm_service.utils.pagination import PaginationHelper
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi import status as fastapi_status
-from parlant_platform_common.database import get_tenant_session
+from parlant_platform_common.database import get_tenant_session_dep
 from parlant_platform_common.multi_tenancy import get_tenant_id
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -27,7 +27,7 @@ router = APIRouter(prefix="/interactions", tags=["interactions"])
 async def create_interaction(
     request: InteractionCreate,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> InteractionResponse:
     """
     Create a new interaction record.
@@ -52,7 +52,7 @@ async def create_interaction(
 async def get_interaction(
     interaction_id: UUID,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> InteractionResponse:
     """
     Get interaction by ID.
@@ -86,7 +86,7 @@ async def list_interactions(
     channel: Optional[str] = None,
     sentiment: Optional[str] = None,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PaginatedResponse:
     """
     List interactions with filtering and pagination.

@@ -1,6 +1,6 @@
 import logging
 from contextlib import asynccontextmanager
-from typing import AsyncGenerator
+from typing import Annotated, AsyncGenerator
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
@@ -382,3 +382,54 @@ async def truncate_tables(session: AsyncSession, *table_names: str) -> None:
     for table_name in table_names:
         await session.execute(text(f"TRUNCATE TABLE {table_name} CASCADE"))
     await session.commit()
+
+
+# FastAPI dependency injection helper
+async def get_tenant_session_dep(
+    request: "Request",  # type: ignore
+) -> AsyncGenerator[AsyncSession, None]:
+    """
+    FastAPI dependency for getting database session with tenant context.
+
+    Automatically extracts tenant_id from request context (set by middleware).
+
+    WORKAROUND: Uses request.state as fallback for multipart form data compatibility.
+
+    Usage:
+        from fastapi import Depends
+        from sqlalchemy.ext.asyncio import AsyncSession
+
+        @app.post("/items")
+        async def create_item(
+            session: AsyncSession = Depends(get_tenant_session_dep)
+        ):
+            # Session is automatically scoped to current tenant
+            result = await session.execute(select(Item))
+            return result.scalars().all()
+
+    Args:
+        request: FastAPI Request (injected automatically)
+
+    Yields:
+        AsyncSession with tenant context set
+
+    Raises:
+        RuntimeError: If tenant context not available
+    """
+    # Import here to avoid circular dependency
+    from parlant_platform_common.multi_tenancy import get_tenant_id
+
+    # Try ContextVar first
+    tenant_id = get_tenant_id()
+
+    # Fallback to request.state (for multipart form data edge case)
+    if not tenant_id and hasattr(request.state, "tenant_id"):
+        tenant_id = request.state.tenant_id
+
+    if not tenant_id:
+        raise RuntimeError(
+            "Tenant context not available. Ensure TenantMiddleware is installed."
+        )
+
+    async with get_tenant_session(tenant_id) as session:
+        yield session

@@ -17,7 +17,7 @@ from crm_service.services.promotion_service import PromotionService
 from crm_service.utils.pagination import PaginationHelper
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi import status as fastapi_status
-from parlant_platform_common.database import get_tenant_session
+from parlant_platform_common.database import get_tenant_session_dep
 from parlant_platform_common.multi_tenancy import get_tenant_id
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -30,7 +30,7 @@ router = APIRouter(prefix="/promotions", tags=["promotions"])
 async def create_promotion(
     request: PromotionCreate,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PromotionResponse:
     """
     Create a new promotion.
@@ -61,7 +61,7 @@ async def create_promotion(
 async def get_promotion(
     promotion_id: UUID,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PromotionResponse:
     """
     Get promotion by ID.
@@ -95,7 +95,7 @@ async def list_promotions(
     active_only: bool = Query(False),
     search: Optional[str] = None,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PaginatedResponse:
     """
     List promotions with filtering and pagination.
@@ -130,7 +130,7 @@ async def update_promotion(
     promotion_id: UUID,
     request: PromotionUpdate,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PromotionResponse:
     """
     Update promotion information.
@@ -167,7 +167,7 @@ async def update_promotion(
 async def delete_promotion(
     promotion_id: UUID,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> None:
     """
     Delete (soft delete) a promotion.
@@ -194,7 +194,7 @@ async def get_active_promotions(
     page: int = Query(1, ge=1),
     page_size: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PaginatedResponse:
     """
     Get active promotions (currently running).
@@ -220,7 +220,7 @@ async def get_upcoming_promotions(
     page: int = Query(1, ge=1),
     page_size: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PaginatedResponse:
     """
     Get upcoming promotions (not yet started).
@@ -245,7 +245,7 @@ async def get_upcoming_promotions(
 async def validate_promotion(
     promotion_id: UUID,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PromotionValidationResponse:
     """
     Validate if a promotion is currently active.
@@ -283,7 +283,7 @@ async def check_promotion_usage(
     usage_count: int = Query(0, ge=0),
     customer_usage_count: int = Query(0, ge=0),
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PromotionUsageResponse:
     """
     Check if a promotion can be used based on usage limits.
@@ -327,7 +327,7 @@ async def check_promotion_usage(
 async def increment_promotion_usage(
     promotion_id: UUID,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PromotionResponse:
     """
     Increment the usage count of a promotion.

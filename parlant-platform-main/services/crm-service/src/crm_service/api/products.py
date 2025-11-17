@@ -15,7 +15,7 @@ from crm_service.services.product_service import ProductService
 from crm_service.utils.pagination import PaginationHelper
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi import status as fastapi_status
-from parlant_platform_common.database import get_tenant_session
+from parlant_platform_common.database import get_tenant_session_dep
 from parlant_platform_common.multi_tenancy import get_tenant_id
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -28,7 +28,7 @@ router = APIRouter(prefix="/products", tags=["products"])
 async def create_product(
     request: ProductCreate,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> ProductResponse:
     """
     Create a new product.
@@ -53,7 +53,7 @@ async def create_product(
 async def get_product(
     product_id: UUID,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> ProductResponse:
     """
     Get product by ID.
@@ -87,7 +87,7 @@ async def list_products(
     status: Optional[str] = None,
     search: Optional[str] = None,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PaginatedResponse:
     """
     List products with filtering and pagination.
@@ -122,7 +122,7 @@ async def update_product(
     product_id: UUID,
     request: ProductUpdate,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> ProductResponse:
     """
     Update product information.
@@ -153,7 +153,7 @@ async def update_product(
 async def delete_product(
     product_id: UUID,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> None:
     """
     Delete (soft delete) a product.
@@ -181,7 +181,7 @@ async def get_products_by_category(
     page: int = Query(1, ge=1),
     page_size: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PaginatedResponse:
     """
     Get products by category.
@@ -210,7 +210,7 @@ async def get_low_stock_products(
     page: int = Query(1, ge=1),
     page_size: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PaginatedResponse:
     """
     Get products with low stock (below warning level).

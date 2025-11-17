@@ -15,7 +15,7 @@ from crm_service.services.order_service import OrderService
 from crm_service.utils.pagination import PaginationHelper
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi import status as fastapi_status
-from parlant_platform_common.database import get_tenant_session
+from parlant_platform_common.database import get_tenant_session_dep
 from parlant_platform_common.multi_tenancy import get_tenant_id
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -28,7 +28,7 @@ router = APIRouter(prefix="/orders", tags=["orders"])
 async def create_order(
     request: OrderCreate,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> OrderResponse:
     """
     Create a new order.
@@ -53,7 +53,7 @@ async def create_order(
 async def get_order(
     order_id: UUID,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> OrderResponse:
     """
     Get order by ID.
@@ -86,7 +86,7 @@ async def list_orders(
     status: Optional[str] = None,
     customer_id: Optional[UUID] = None,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PaginatedResponse:
     """
     List orders with filtering and pagination.
@@ -119,7 +119,7 @@ async def update_order(
     order_id: UUID,
     request: OrderUpdate,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> OrderResponse:
     """
     Update order status or details.
@@ -150,7 +150,7 @@ async def update_order(
 async def cancel_order(
     order_id: UUID,
     tenant_id: str = Depends(get_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> None:
     """
     Cancel an order.

@@ -64,7 +64,7 @@ class TenantMiddleware(BaseHTTPMiddleware):
                     detail="Invalid or expired token",
                 )
 
-            # Set tenant context
+            # Set tenant context in ContextVar
             set_tenant_id(payload.tenant_id)
             set_user_id(payload.sub)
 
@@ -78,6 +78,12 @@ class TenantMiddleware(BaseHTTPMiddleware):
                 exp=payload.exp.timestamp() if payload.exp else None,
             )
             TenantContext.set_user_context(user_context)
+
+            # WORKAROUND: Also store in request.state for multipart form data compatibility
+            # FastAPI can lose ContextVar when parsing multipart data in threadpool
+            request.state.tenant_id = payload.tenant_id
+            request.state.user_id = payload.sub
+            request.state.user_context = user_context
 
         except HTTPException:
             raise
@@ -148,10 +154,15 @@ class TenantHeaderMiddleware(BaseHTTPMiddleware):
                 response = await call_next(request)
                 return response
 
-            # Set tenant context
+            # Set tenant context in ContextVar
             set_tenant_id(tenant_id)
             if user_id:
                 set_user_id(user_id)
+
+            # WORKAROUND: Also store in request.state for multipart form data compatibility
+            request.state.tenant_id = tenant_id
+            if user_id:
+                request.state.user_id = user_id
 
         except HTTPException:
             raise

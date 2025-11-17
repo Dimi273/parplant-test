@@ -24,8 +24,8 @@ from fastapi import (
     UploadFile,
 )
 from fastapi import status as fastapi_status
-from parlant_platform_common.database import get_tenant_session
-from parlant_platform_common.multi_tenancy import get_tenant_id
+from parlant_platform_common.database import get_tenant_session_dep
+from parlant_platform_common.multi_tenancy import require_tenant_id
 from sqlalchemy.ext.asyncio import AsyncSession
 
 router = APIRouter(prefix="/policy-documents", tags=["policy-documents"])
@@ -43,7 +43,7 @@ async def upload_policy_document(
         description="Policy type (PURCHASE_POLICY, RETURN_POLICY, EXCHANGE_POLICY)",
     ),
     tenant_id: str = Depends(require_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PolicyDocumentUploadResponse:
     """
     Upload policy document PDF for OCR and vector indexing.
@@ -92,7 +92,7 @@ async def upload_policy_document(
 async def search_policy_documents(
     request: PolicyDocumentSearchRequest,
     tenant_id: str = Depends(require_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PolicyDocumentSearchResponse:
     """
     Search policy documents using semantic similarity.
@@ -132,7 +132,7 @@ async def search_policy_documents(
 async def get_policy_document(
     document_id: UUID,
     tenant_id: str = Depends(require_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PolicyDocumentResponse:
     """
     Get policy document by ID.
@@ -171,7 +171,7 @@ async def list_policy_documents(
         description="Filter by document type (PURCHASE_POLICY, RETURN_POLICY, EXCHANGE_POLICY)",
     ),
     tenant_id: str = Depends(require_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> PolicyDocumentListResponse:
     """
     List all policy documents for current tenant.
@@ -212,7 +212,7 @@ async def list_policy_documents(
 async def delete_policy_document(
     document_id: UUID,
     tenant_id: str = Depends(require_tenant_id),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session_dep),
 ) -> None:
     """
     Soft delete policy document and its chunks.
