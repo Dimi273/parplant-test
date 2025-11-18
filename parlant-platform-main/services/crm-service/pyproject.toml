@@ -1,0 +1,31 @@
+# services/crm-service/pyproject.toml
+
+[build-system]
+build-backend = "hatchling.build"
+requires = ["hatchling"]
+
+[project]
+dependencies = [
+  # Workspace dependency
+  "parlant-platform-common",
+  # Web Framework
+  "fastapi>=0.115.0",
+  "uvicorn[standard]>=0.32.0"
+]
+description = "Customer relationship management service"
+name = "crm-service"
+requires-python = ">=3.12"
+version = "0.1.0"
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3.0",
+  "pytest-asyncio>=0.24.0",
+  "httpx>=0.28.0"
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/crm_service"]
+
+[tool.uv.sources]
+parlant-platform-common = {workspace = true}
