@@ -1,0 +1,17 @@
+[general]
+# Ignore merge commits
+ignore=merge,B6
+# Path to your custom rules
+extra-path=scripts/commit_rules.py
+
+[title-max-length]
+line-length=100
+
+[title-min-length]
+min-length=1
+
+[body-max-line-length]
+line-length=100
+
+[title-must-not-contain-word]
+words=WIP
